@@ -133,8 +133,13 @@ az k8s-configuration flux create \
   --namespace flux-system \
   --url https://github.com/dbarkowsky/flux-test \
   --branch main \
-  --kustomization name=podinfo-dev path=./apps/podinfo/overlays/dev prune=true
+  --interval 1m \
+  --kustomization name=podinfo-dev path=./apps/podinfo/overlays/dev prune=true sync_interval=1m
 ```
+
+(`--interval`/`sync_interval` default to 600s; set them to `1m` for fast feedback while testing, per
+the [GitOps with Flux](https://aks-learning.github.io/docs/deployments/gitops) guidance to avoid a
+slow polling interval.)
 
 If you'd rather apply the raw CRDs directly with `kubectl` (e.g. on a cluster without the Azure
 extension wrapper), the equivalent is:
