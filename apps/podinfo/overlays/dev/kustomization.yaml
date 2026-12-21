@@ -3,7 +3,6 @@ kind: Kustomization
 namespace: dylan
 resources:
   - ../../base
-  - namespace.yaml
 patches:
   - target:
       kind: Deployment
