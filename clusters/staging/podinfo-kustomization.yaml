@@ -1,0 +1,24 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: podinfo-staging
+  namespace: flux-system
+spec:
+  interval: 1m
+  sourceRef:
+    kind: GitRepository
+    name: flux-test
+  path: ./apps/podinfo/overlays/staging
+  prune: true
+  wait: true
+  timeout: 2m
+  targetNamespace: dylan-staging
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: podinfo
+      namespace: dylan-staging
+  # Wired up but dormant: flip to false (or delete this line) when you're
+  # ready to actually start reconciling staging. It tracks `main`, same as
+  # dev, and will auto-deploy as soon as it's unsuspended.
+  suspend: true

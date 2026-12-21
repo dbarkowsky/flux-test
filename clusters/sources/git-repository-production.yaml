@@ -1,0 +1,15 @@
+# Separate GitRepository tracking the protected `production` branch.
+# Nothing here advances until a PR into `production` is reviewed and merged --
+# that branch-protection rule is the "manual approval" gate for prod, since
+# Flux itself has no approval step. Flux just keeps syncing whatever commit
+# is on this branch.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: flux-test-production
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/dbarkowsky/flux-test
+  ref:
+    branch: production

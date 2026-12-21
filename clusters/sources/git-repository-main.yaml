@@ -1,0 +1,15 @@
+# GitRepository tracked by the dev and staging Flux Kustomizations.
+# Both environments auto-deploy whatever lands on `main` (after a PR merges).
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: flux-test
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/dbarkowsky/flux-test
+  ref:
+    branch: main
+  # repo is public today; if it ever becomes private, add:
+  # secretRef:
+  #   name: flux-test-git-credentials

@@ -1,0 +1,20 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: podinfo-dev
+  namespace: flux-system
+spec:
+  interval: 1m
+  sourceRef:
+    kind: GitRepository
+    name: flux-test
+  path: ./apps/podinfo/overlays/dev
+  prune: true # delete resources removed from Git -- always set this
+  wait: true
+  timeout: 2m
+  targetNamespace: dylan
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: podinfo
+      namespace: dylan
