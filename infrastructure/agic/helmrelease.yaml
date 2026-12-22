@@ -1,0 +1,29 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  # Must stay "ingress-azure" - the chart derives its ServiceAccount name
+  # (and thus the federated identity subject) from the Helm release name.
+  name: ingress-azure
+  namespace: agic
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: ingress-azure
+      version: "1.7.5"
+      sourceRef:
+        kind: HelmRepository
+        name: agic
+        namespace: agic
+  values:
+    verbosityLevel: 3
+    rbac:
+      enabled: true
+    appgw:
+      subscriptionId: bcca42e1-a0c9-4a0c-99dc-4c63e5728042
+      resourceGroup: aks-deployment-zone
+      name: agw-dev-ingress
+      usePrivateIP: false
+    armAuth:
+      type: workloadIdentity
+      identityClientID: b8bc48c7-02d8-4d70-b679-c17388d71377
