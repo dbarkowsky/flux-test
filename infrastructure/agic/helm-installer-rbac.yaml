@@ -1,0 +1,66 @@
+# Permissions the AKS Flux extension's helm-controller needs (impersonating
+# this ServiceAccount, via HelmRelease.spec.serviceAccountName) to install the
+# ingress-azure chart. By default, helm-controller impersonates the
+# per-namespace "flux-applier" account, which deliberately cannot read
+# Secrets - that breaks any HelmRelease, since Helm stores release state as
+# Secrets. This grants only what this one chart (ingress-azure 1.7.5) needs.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: helm-installer
+  namespace: agic
+rules:
+  - apiGroups: [""]
+    resources: ["secrets", "configmaps", "serviceaccounts", "services", "pods", "endpoints", "events"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: helm-installer
+  namespace: agic
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: helm-installer
+subjects:
+  - kind: ServiceAccount
+    name: helm-installer
+    namespace: agic
+---
+# The chart also creates cluster-scoped resources (IngressClass, and - since
+# rbac.enabled=true - its own ClusterRole/ClusterRoleBinding so the
+# ingress-azure pod can watch Ingresses cluster-wide). Kubernetes' RBAC
+# escalation check requires the creator of a ClusterRole/ClusterRoleBinding to
+# already hold a superset of the permissions it grants, unless it has the
+# "escalate"/"bind" verbs - granted here instead of duplicating AGIC's rules.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: agic-helm-installer
+rules:
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingressclasses"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterroles"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete", "escalate"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterrolebindings"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete", "bind"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: agic-helm-installer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agic-helm-installer
+subjects:
+  - kind: ServiceAccount
+    name: helm-installer
+    namespace: agic

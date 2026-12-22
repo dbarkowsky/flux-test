@@ -7,6 +7,10 @@ metadata:
   namespace: agic
 spec:
   interval: 5m
+  # helm-controller's default "flux-applier" identity can't read Secrets, which
+  # Helm needs to store release state. Use the dedicated SA with the scoped
+  # RBAC granted in helm-installer-rbac.yaml instead.
+  serviceAccountName: helm-installer
   chart:
     spec:
       chart: ingress-azure
