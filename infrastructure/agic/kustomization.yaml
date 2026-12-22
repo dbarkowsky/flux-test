@@ -4,5 +4,6 @@ resources:
   - namespace.yaml
   - helm-installer-sa.yaml
   - helm-installer-rbac.yaml
+  - azure-cloud-config.yaml
   - helmrepository.yaml
   - helmrelease.yaml

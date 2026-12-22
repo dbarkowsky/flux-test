@@ -19,6 +19,26 @@ spec:
         kind: HelmRepository
         name: agic
         namespace: agic
+  # AKS Automatic's baseline pod security policy forbids hostPath volumes, but
+  # the chart unconditionally mounts the node's /etc/kubernetes/ via one
+  # (volumes[0], confirmed via `helm template` with these exact values - no
+  # other volumes render for armAuth.type: workloadIdentity). Swap it for the
+  # synthetic ConfigMap in azure-cloud-config.yaml so the pod still finds a
+  # file at /etc/appgw/azure.json (AGIC hard-fails to start without one) but
+  # without an actual hostPath mount.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: ingress-azure
+            patch: |
+              - op: remove
+                path: /spec/template/spec/volumes/0/hostPath
+              - op: add
+                path: /spec/template/spec/volumes/0/configMap
+                value:
+                  name: agic-azure-cloud-config
   values:
     verbosityLevel: 3
     rbac:

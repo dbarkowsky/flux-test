@@ -1,0 +1,25 @@
+# Synthetic replacement for the node's real /etc/kubernetes/azure.json, which
+# the AGIC chart unconditionally mounts via a hostPath volume (see
+# helmrelease.yaml postRenderers patch). AKS Automatic's baseline pod
+# security policy forbids hostPath volumes, so we swap it for this ConfigMap.
+# AGIC hard-fails to start if it can't read *a* file at this path, but with
+# armAuth.type=workloadIdentity it authenticates via the federated token the
+# Azure Workload Identity webhook injects, not via this file's identity
+# fields - subscriptionId/resourceGroup/location only need to be plausible.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agic-azure-cloud-config
+  namespace: agic
+data:
+  azure.json: |
+    {
+      "cloud": "AzurePublicCloud",
+      "tenantId": "6fdb5200-3d0d-4a8a-b036-d3685e359adc",
+      "subscriptionId": "bcca42e1-a0c9-4a0c-99dc-4c63e5728042",
+      "resourceGroup": "aks-deployment-zone",
+      "location": "canadacentral",
+      "vmType": "standard",
+      "useManagedIdentityExtension": false,
+      "userAssignedIdentityID": ""
+    }
