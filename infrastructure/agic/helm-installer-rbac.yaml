@@ -14,7 +14,9 @@ rules:
     resources: ["secrets", "configmaps", "serviceaccounts", "services", "pods", "endpoints", "events"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["apps"]
-    resources: ["deployments"]
+    # replicasets: Helm polls these (owned by the Deployment) to confirm
+    # rollout status after install/upgrade.
+    resources: ["deployments", "replicasets"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
