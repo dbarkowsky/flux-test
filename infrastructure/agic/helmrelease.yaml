@@ -5,6 +5,12 @@ metadata:
   # (and thus the federated identity subject) from the Helm release name.
   name: ingress-azure
   namespace: agic
+  annotations:
+    # Forces helm-controller to retry immediately instead of waiting for the
+    # Stalled/RetriesExceeded backoff - bump this timestamp whenever a fix
+    # that doesn't itself change this spec (e.g. a separate RBAC resource)
+    # needs the HelmRelease to re-attempt.
+    reconcile.fluxcd.io/requestedAt: "2026-12-22T21:41:00Z"
 spec:
   interval: 5m
   # helm-controller's default "flux-applier" identity can't read Secrets, which
