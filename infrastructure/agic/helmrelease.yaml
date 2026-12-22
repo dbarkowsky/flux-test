@@ -6,12 +6,6 @@ metadata:
   name: ingress-azure
   namespace: agic
 spec:
-  # Suspend/resume (not the reconcile.fluxcd.io/requestedAt annotation, which
-  # doesn't reset it) is what actually clears helm-controller's
-  # Stalled/RetriesExceeded state after an out-of-band RBAC fix. Flip this
-  # back to false (or remove it) once the Kustomization reports the
-  # HelmRelease suspended.
-  suspend: true
   interval: 5m
   # helm-controller's default "flux-applier" identity can't read Secrets, which
   # Helm needs to store release state. Use the dedicated SA with the scoped
