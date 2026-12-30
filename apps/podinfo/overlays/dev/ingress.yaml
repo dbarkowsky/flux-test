@@ -2,6 +2,13 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: podinfo
+  annotations:
+    # Trivial, non-AGIC annotation to force a Kubernetes object-change event on
+    # this Ingress, so AGIC re-reconciles and retries reading the AppGW public
+    # IP now that its identity has Reader access (see role assignment granted
+    # on pip-agw-dev). reconcilePeriodSeconds is unset in the ingress-azure
+    # HelmRelease, so AGIC only reacts to object changes like this, not ARM changes.
+    flux-test.dev/reconcile-nonce: "2026-12-30T17-18"
 spec:
   ingressClassName: azure-application-gateway
   rules:
